@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Trilha P4 · Projeto de controlador no plano z</title>
+<style>
+  @page { size: A4; margin: 15mm 16mm 16mm 16mm; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#d5dae0; --accent:#1f5fa8; --accent-bg:#eef4fb; --warn:#a1440f; --warn-bg:#fdf1e8; --ok:#1e7a44; --a4-bg:#fffbea; --a4-line:#d9c46a; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif; font-size: 10.2pt; line-height: 1.45; color: var(--ink); margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 4px; letter-spacing: -0.3px; }
+  h2 { font-size: 15pt; margin: 0 0 6px; padding-bottom: 4px; border-bottom: 2px solid var(--accent); color: var(--accent); }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  .lesson { page-break-before: always; }
+  .kicker { font-size: 8.5pt; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 2px; }
+  .sub { color: var(--muted); margin-bottom: 10px; }
+  .f { font-family: "DejaVu Serif", "Liberation Serif", Georgia, serif; font-size: 11.5pt; background: var(--accent-bg); border-left: 3px solid var(--accent); padding: 6px 10px; margin: 6px 0; break-inside: avoid; }
+  .f .why { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; color: var(--muted); }
+  .m { font-family: "DejaVu Serif", "Liberation Serif", Georgia, serif; white-space: nowrap; }
+  .warn { background: var(--warn-bg); border-left: 3px solid var(--warn); padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .warn b:first-child { color: var(--warn); }
+  .tip { background: #eef8f1; border-left: 3px solid var(--ok); padding: 6px 10px; margin: 8px 0; break-inside: avoid; }
+  .tip b:first-child { color: var(--ok); }
+  .a4 { background: var(--a4-bg); border: 1.5px dashed var(--a4-line); border-radius: 6px; padding: 8px 12px; margin: 12px 0 4px; break-inside: avoid; }
+  .a4 .t { font-weight: bold; font-size: 9pt; text-transform: uppercase; letter-spacing: .6px; color: #7a6410; margin-bottom: 4px; }
+  .a4 pre { margin: 0; font-family: "DejaVu Sans Mono", monospace; font-size: 9.2pt; line-height: 1.5; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 9.6pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { background: #f3f5f7; font-size: 8.8pt; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  td.r { text-align: right; font-family: "DejaVu Serif", serif; }
+  td.res { font-weight: bold; }
+  .road { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 10px 0; font-size: 9.4pt; }
+  .road span.s { background: var(--accent-bg); border: 1px solid #c4d6ec; border-radius: 4px; padding: 3px 7px; }
+  .road span.s.done { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .road span.arr { color: var(--muted); }
+  figure { margin: 8px 0; text-align: center; break-inside: avoid; }
+  figcaption { font-size: 8.6pt; color: var(--muted); margin-top: 2px; }
+  svg text { font-family: "DejaVu Sans", Arial, sans-serif; }
+  .toc td { border: none; padding: 2px 6px; }
+  .toc .st { color: var(--ok); font-weight: bold; }
+  .toc .pend { color: var(--muted); }
+  .steps { margin: 4px 0 4px 18px; padding: 0; }
+  .steps li { margin: 2px 0; }
+  .cols { display: flex; gap: 14px; }
+  .cols > div { flex: 1; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .final pre { font-size: 9.6pt; }
+</style>
+</head>
+<body>
+
+<!-- ============ CAPA ============ -->
+<div class="kicker">ECA414 · Sistemas de Controle I · P4 (sex 04/12/2026, noite)</div>
+<h1>Trilha de estudo: projeto de controlador no plano z</h1>
+<p class="sub">Material construído aos poucos, uma lição por vez, partindo do zero. O exemplo da Aula 20 é o fio condutor: ao fim da trilha você o terá resolvido inteiro com uma calculadora científica básica.</p>
+
+<h3>A receita completa (o que a prova pede)</h3>
+<div class="road">
+  <span class="s done">Mp, tp</span><span class="arr">→</span>
+  <span class="s done">polos em s</span><span class="arr">→</span>
+  <span class="s done">polos em z</span><span class="arr">→</span>
+  <span class="s done">H(z)</span><span class="arr">→</span>
+  <span class="s">G<sub>c</sub>(z)</span><span class="arr">→</span>
+  <span class="s">u(k)</span>
+</div>
+<p class="small">Em azul cheio: etapas já estudadas.</p>
+
+<h3>Sumário</h3>
+<table class="toc">
+  <tr><td>Lição 0</td><td>O mapa: qual é o problema</td><td class="st">✓ estudada</td></tr>
+  <tr><td>Lição 1</td><td>Das especificações (Mp, tp) aos polos em s</td><td class="st">✓ estudada</td></tr>
+  <tr><td>Lição 2</td><td>Do plano s para o plano z (z = e<sup>Ts</sup>)</td><td class="st">✓ estudada</td></tr>
+  <tr><td>Lição 3</td><td>A planta como o computador a vê: H(z)</td><td class="st">✓ estudada</td></tr>
+  <tr><td>Lição 4</td><td>Lugar das raízes: condições de fase e de módulo</td><td class="st">✓ estudada</td></tr>
+  <tr><td>Lição 5</td><td>Projeto de G<sub>c</sub>(z) e equação de diferenças</td><td class="pend">a seguir</td></tr>
+  <tr><td>Lição 6</td><td>Malha fechada, erro em regime e PI digital</td><td class="pend">a seguir</td></tr>
+  <tr><td>Lição 7</td><td>Simulado e folha A4 final</td><td class="pend">a seguir</td></tr>
+  <tr><td>Anexo</td><td>Folha A4 acumulada (tudo o que já vai para a cola)</td><td class="st">atualizada</td></tr>
+</table>
+
+<div class="tip"><b>Na prova:</b> uma folha A4 frente e verso manuscrita + calculadora científica básica (sem números complexos). Cada lição termina com um quadro <b>📝 Folha A4</b> com o que copiar para a cola.</div>
+
+<!-- ============ LIÇÃO 0 ============ -->
+<div class="lesson">
+<div class="kicker">Lição 0</div>
+<h2>O mapa: qual é o problema?</h2>
+
+<p>Existe uma <b>planta</b>: um motor, um forno, um balão, qualquer coisa que se quer controlar. Ela tem uma entrada <b>u</b> (o comando, por exemplo a tensão) e uma saída <b>y</b> (o que se mede, por exemplo a posição). A planta é descrita por uma função de transferência <span class="m">G(s)</span>, dada no enunciado.</p>
+
+<p>Quem controla é um <b>computador / microcontrolador</b>. Ele não enxerga o tempo contínuo: só tira "fotos" da saída a cada <b>T segundos</b> (o <b>período de amostragem</b>).</p>
+
+<figure>
+<svg width="640" height="150" viewBox="0 0 640 150">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b1f24"/></marker></defs>
+  <rect x="150" y="20" width="236" height="76" rx="6" fill="#eef4fb" stroke="#c4d6ec" stroke-dasharray="4 3"/>
+  <text x="268" y="14" text-anchor="middle" font-size="10" fill="#1f5fa8">computador (programa)</text>
+  <rect x="396" y="20" width="236" height="76" rx="6" fill="#f6f6f6" stroke="#d5dae0" stroke-dasharray="4 3"/>
+  <text x="514" y="14" text-anchor="middle" font-size="10" fill="#5b6470">mundo físico</text>
+  <text x="10" y="62" font-size="12">r(k)</text>
+  <line x1="40" y1="58" x2="72" y2="58" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <circle cx="82" cy="58" r="10" fill="#fff" stroke="#1b1f24"/>
+  <text x="66" y="50" font-size="10">+</text><text x="86" y="80" font-size="11">−</text>
+  <line x1="92" y1="58" x2="168" y2="58" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <text x="112" y="50" font-size="11">e(k)</text>
+  <rect x="170" y="38" width="80" height="40" rx="4" fill="#fff" stroke="#1f5fa8" stroke-width="2"/>
+  <text x="210" y="63" text-anchor="middle" font-size="13" font-weight="bold" fill="#1f5fa8">Gc(z)</text>
+  <line x1="250" y1="58" x2="300" y2="58" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <text x="262" y="50" font-size="11">u(k)</text>
+  <rect x="302" y="40" width="58" height="36" rx="4" fill="#fff" stroke="#1b1f24"/>
+  <text x="331" y="62" text-anchor="middle" font-size="11">D/A</text>
+  <line x1="360" y1="58" x2="418" y2="58" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <text x="372" y="50" font-size="11">u(t)</text>
+  <rect x="420" y="38" width="80" height="40" rx="4" fill="#fff" stroke="#1b1f24"/>
+  <text x="460" y="63" text-anchor="middle" font-size="13">G(s)</text>
+  <line x1="500" y1="58" x2="560" y2="58" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <text x="512" y="50" font-size="11">y(t)</text>
+  <rect x="562" y="40" width="58" height="36" rx="4" fill="#fff" stroke="#1b1f24"/>
+  <text x="591" y="62" text-anchor="middle" font-size="11">A/D</text>
+  <polyline points="591,76 591,126 82,126 82,70" fill="none" stroke="#1b1f24" marker-end="url(#ar)"/>
+  <text x="600" y="120" font-size="11">y(k)</text>
+</svg>
+<figcaption>Malha de controle digital. Na prova você projeta o bloco azul, G<sub>c</sub>(z).</figcaption>
+</figure>
+
+<table>
+  <tr><th>Sinal / bloco</th><th>Significado</th></tr>
+  <tr><td><b>r</b></td><td>referência: o valor que se quer que a saída atinja</td></tr>
+  <tr><td><b>e = r − y</b></td><td>erro</td></tr>
+  <tr><td><b>G<sub>c</sub>(z)</b></td><td>o controlador. <b>É ele que se projeta na prova.</b> No fim vira uma fórmula do tipo <span class="m">u(k) = 9,9·e(k) − 8,1·e(k−1) + 0,31·u(k−1)</span>, que o microcontrolador executa a cada T segundos</td></tr>
+  <tr><td><b>D/A e A/D</b></td><td>conversores entre o mundo digital (amostras) e o físico (sinais contínuos)</td></tr>
+</table>
+
+<p>Enunciado típico: <i>"Projete G<sub>c</sub>(z) para que, com um degrau na referência, o sobressinal seja 16,3% e o tempo de pico seja 1 s."</i></p>
+
+<div class="f" style="text-align:center">Mp, tp &nbsp;→&nbsp; polos em s &nbsp;→&nbsp; polos em z &nbsp;→&nbsp; H(z) &nbsp;→&nbsp; G<sub>c</sub>(z) &nbsp;→&nbsp; u(k)<br>
+<span class="why">Lição 1 &nbsp;·&nbsp; Lição 1 &nbsp;·&nbsp; Lição 2 &nbsp;·&nbsp; Lição 3 &nbsp;·&nbsp; Lições 4–5 &nbsp;·&nbsp; Lição 5</span></div>
+</div>
+
+<!-- ============ LIÇÃO 1 ============ -->
+<div class="lesson">
+<div class="kicker">Lição 1 · Passo 1 da receita</div>
+<h2>Das especificações aos polos em s</h2>
+
+<h3>A resposta ao degrau</h3>
+<p>Mandar a referência pular de 0 para 1 de repente é aplicar um <b>degrau</b>. Um sistema bem controlado responde assim:</p>
+
+<figure>
+<svg width="520" height="225" viewBox="0 0 520 225">
+  <line x1="40" y1="200" x2="500" y2="200" stroke="#1b1f24"/>
+  <line x1="40" y1="200" x2="40" y2="20" stroke="#1b1f24"/>
+  <line x1="40" y1="80" x2="500" y2="80" stroke="#1e7a44" stroke-dasharray="5 4"/>
+  <text x="502" y="84" font-size="10" fill="#1e7a44">1</text>
+  <text x="440" y="74" font-size="10" fill="#1e7a44">alvo</text>
+  <path d="M40.0,200.0 L45.5,198.1 L51.0,193.1 L56.5,185.4 L62.0,175.9 L67.5,165.0 L73.0,153.5 L78.5,141.6 L84.0,129.8 L89.5,118.5 L95.0,108.0 L100.5,98.3 L106.0,89.7 L111.5,82.2 L117.0,75.9 L122.5,70.8 L128.0,66.8 L133.5,63.8 L139.0,61.9 L144.5,60.8 L150.0,60.4 L155.5,60.7 L161.0,61.6 L166.5,62.8 L172.0,64.4 L177.5,66.1 L183.0,68.0 L188.5,70.0 L194.0,71.9 L199.5,73.7 L205.0,75.4 L210.5,77.0 L216.0,78.4 L221.5,79.6 L227.0,80.7 L232.5,81.5 L238.0,82.2 L243.5,82.6 L249.0,83.0 L254.5,83.1 L260.0,83.2 L265.5,83.1 L271.0,83.0 L276.5,82.8 L282.0,82.5 L287.5,82.3 L293.0,82.0 L298.5,81.6 L304.0,81.3 L309.5,81.0 L315.0,80.7 L320.5,80.5 L326.0,80.3 L331.5,80.1 L337.0,79.9 L342.5,79.8 L348.0,79.6 L353.5,79.6 L359.0,79.5 L370.0,79.5 L381.0,79.5 L392.0,79.6 L403.0,79.7 L414.0,79.8 L425.0,79.9 L436.0,80.0 L458.0,80.1 L480.0,80.1" fill="none" stroke="#1f5fa8" stroke-width="2.2"/>
+  <circle cx="150" cy="60.4" r="4" fill="#a1440f"/>
+  <line x1="150" y1="60" x2="150" y2="200" stroke="#a1440f" stroke-dasharray="3 3"/>
+  <text x="150" y="214" text-anchor="middle" font-size="11" fill="#a1440f">tp = 1 s</text>
+  <line x1="190" y1="60.4" x2="190" y2="80" stroke="#a1440f"/>
+  <line x1="184" y1="60.4" x2="196" y2="60.4" stroke="#a1440f"/>
+  <line x1="184" y1="80" x2="196" y2="80" stroke="#a1440f"/>
+  <text x="200" y="66" font-size="11" fill="#a1440f">Mp = 16,3% (pico em 1,163)</text>
+  <text x="44" y="30" font-size="11">y(t)</text>
+  <text x="490" y="214" font-size="11">t (s)</text>
+  <text x="260" y="214" text-anchor="middle" font-size="9" fill="#5b6470">2</text>
+  <text x="370" y="214" text-anchor="middle" font-size="9" fill="#5b6470">3</text>
+</svg>
+<figcaption>Resposta ao degrau do exemplo da aula: Mp = 16,3% e tp = 1 s.</figcaption>
+</figure>
+
+<ul class="steps">
+  <li><b>Mp (sobressinal):</b> quanto a resposta passa do alvo. Pico em 1,163 → Mp = 16,3%.</li>
+  <li><b>tp (tempo de pico):</b> quanto tempo leva até o primeiro pico.</li>
+</ul>
+
+<h3>O que é um polo</h3>
+<p>Uma resposta que oscila e assenta é dominada por um <b>par de polos complexos</b>:</p>
+<div class="f">s = −σ ± j·ω<sub>d</sub></div>
+<ul class="steps">
+  <li><b>σ (parte real)</b>: o quão rápido a oscilação <b>morre</b>. Quanto maior, mais rápido some.</li>
+  <li><b>ω<sub>d</sub> (parte imaginária)</b>: o quão rápido o sistema <b>oscila</b> (rad/s).</li>
+</ul>
+<p>"Projetar" significa escolher onde ficam esses polos. <b>Mp e tp determinam σ e ω<sub>d</sub>.</b></p>
+
+<h3>As duas fórmulas que importam</h3>
+<div class="f">ω<sub>d</sub> = π / t<sub>p</sub></div>
+<div class="f">σ = −ln(Mp) · ω<sub>d</sub> / π &nbsp;&nbsp;<span class="why">(Mp em fração: 16,3% → 0,163)</span><br>
+<span class="why">Atalho que evita passar por ξ. Vem de isolar σ em Mp = e<sup>−π·σ/ω<sub>d</sub></sup>, que é a fórmula do livro reescrita. Conferido numericamente contra o caminho via ξ.</span></div>
+
+<h3>Exemplo da aula (Mp = 16,3%, tp = 1 s)</h3>
+<table>
+  <tr><th>Passo</th><th>Conta</th><th>Na calculadora</th><th>Resultado</th></tr>
+  <tr><td>ω<sub>d</sub></td><td>π / 1</td><td><span class="m">π ÷ 1</span></td><td class="res">3,1416 rad/s</td></tr>
+  <tr><td>−ln(Mp)</td><td>−ln(0,163)</td><td><span class="m">ln 0,163</span> → troque o sinal</td><td>1,814</td></tr>
+  <tr><td>σ</td><td>1,814 × 3,1416 / π</td><td><span class="m">1,814 × 3,1416 ÷ π</span></td><td class="res">1,814</td></tr>
+</table>
+<div class="f">Polos desejados: s = −1,814 ± j3,1416 <span class="why">&nbsp;(o slide usa −1,8138 ± jπ; a diferença é arredondamento)</span></div>
+
+<h3>Se o professor pedir ξ e ω<sub>n</sub></h3>
+<table>
+  <tr><th>Grandeza</th><th>Fórmula</th><th>Exemplo (Mp = 0,163)</th></tr>
+  <tr><td>ξ (amortecimento)</td><td class="m">ξ = −ln Mp / √(π² + ln²Mp)</td><td>0,5</td></tr>
+  <tr><td>ω<sub>n</sub> (freq. natural)</td><td class="m">ω<sub>n</sub> = ω<sub>d</sub> / √(1 − ξ²)</td><td>3,1416 / 0,866 = 3,628</td></tr>
+  <tr><td>σ</td><td class="m">σ = ξ · ω<sub>n</sub></td><td>0,5 × 3,628 = 1,814 ✓</td></tr>
+  <tr><td>tempo de acomodação (2%)</td><td class="m">σ = 4 / t<sub>s</sub></td><td>se o enunciado der t<sub>s</sub></td></tr>
+</table>
+
+<div class="a4"><div class="t">📝 Folha A4 · Lição 1</div>
+<pre>Polos desejados: s = −σ ± jωd
+ωd = π / tp
+σ  = −ln(Mp)·ωd/π        (Mp em fração)
+σ  = 4/ts   (acomodação 2%)
+ξ = −ln Mp / √(π² + ln²Mp)    ωn = ωd/√(1−ξ²)    σ = ξ·ωn
+Mp=16,3% ↔ ξ=0,5      Mp=4,3% ↔ ξ=0,707</pre></div>
+</div>
+
+<!-- ============ LIÇÃO 2 ============ -->
+<div class="lesson">
+<div class="kicker">Lição 2 · Passo 2 da receita</div>
+<h2>Do plano s para o plano z</h2>
+
+<p>O computador trabalha com amostras, e a matemática das amostras usa a variável <b>z</b> em vez de <b>s</b>. A ponte entre os dois mundos é uma única fórmula:</p>
+<div class="f" style="text-align:center; font-size:14pt">z = e<sup>T·s</sup></div>
+<p>Cada polo em s tem um polo correspondente em z. Como já se sabe onde se querem os polos em s (Lição 1), basta convertê-los.</p>
+
+<h3>A conta numa calculadora sem números complexos</h3>
+<p>Com s = −σ + jω<sub>d</sub>, a conta e<sup>T·s</sup> se separa em um <b>tamanho</b> e um <b>ângulo</b>:</p>
+<div class="cols">
+  <div class="f">|z| = e<sup>−σ·T</sup><br><span class="why">tamanho (módulo)</span></div>
+  <div class="f">∠z = ω<sub>d</sub>·T<br><span class="why">ângulo, sai em RADIANOS</span></div>
+</div>
+<p>Depois, para a forma x + jy:</p>
+<div class="f">parte real = |z|·cos(∠z) &nbsp;&nbsp;&nbsp;&nbsp; parte imaginária = |z|·sen(∠z)</div>
+
+<div class="warn"><b>Armadilha nº 1 da prova:</b> ω<sub>d</sub>·T sai em radianos, mas a calculadora costuma estar em graus. Deixe a calculadora <b>SEMPRE em DEG</b> (a Lição 4 inteira usa graus) e converta antes de usar: <span class="m">ângulo em graus = ω<sub>d</sub>·T × 180/π</span>.</div>
+
+<h3>Como escolher T</h3>
+<p>Se o enunciado não der o período de amostragem, a aula usa T dez vezes menor que o período da oscilação:</p>
+<div class="f">T<sub>d</sub> = 2π / ω<sub>d</sub> &nbsp;&nbsp;&nbsp;&nbsp; T = T<sub>d</sub> / 10</div>
+<div class="tip"><b>Consequência útil:</b> com essa regra o ângulo é <b>sempre 36°</b>, porque ω<sub>d</sub>·T = 2π/10 rad = 36°. Só vale quando se usa a regra. Se o enunciado der T, calcule o ângulo normalmente.</div>
+
+<h3>Exemplo da aula</h3>
+<table>
+  <tr><th>Passo</th><th>Conta</th><th>Resultado</th></tr>
+  <tr><td>T<sub>d</sub></td><td>2π / 3,1416</td><td>2 s</td></tr>
+  <tr><td>T</td><td>2 / 10</td><td class="res">0,2 s</td></tr>
+  <tr><td>|z|</td><td>e<sup>−1,814 × 0,2</sup> = e<sup>−0,3628</sup></td><td class="res">0,6958</td></tr>
+  <tr><td>∠z</td><td>3,1416 × 0,2 = 0,6283 rad → × 180/π</td><td class="res">36°</td></tr>
+  <tr><td>real</td><td>0,6958 × cos 36° = 0,6958 × 0,8090</td><td class="res">0,5629</td></tr>
+  <tr><td>imag</td><td>0,6958 × sen 36° = 0,6958 × 0,5878</td><td class="res">0,4090</td></tr>
+</table>
+<div class="f">Polos desejados em z: z = 0,5629 ± j0,4090 <span class="why">&nbsp;(idêntico ao slide 6 da Aula 20)</span></div>
+
+<div style="break-inside: avoid">
+<h3>O mapa entre os dois planos</h3>
+<figure>
+<svg width="600" height="230" viewBox="0 0 600 230">
+  <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1b1f24"/></marker></defs>
+  <!-- plano s -->
+  <rect x="20" y="15" width="100" height="200" fill="#eef8f1"/>
+  <rect x="120" y="15" width="80" height="200" fill="#fdf1e8"/>
+  <line x1="20" y1="115" x2="200" y2="115" stroke="#1b1f24"/>
+  <line x1="120" y1="15" x2="120" y2="215" stroke="#a1440f" stroke-width="2.5"/>
+  <text x="126" y="26" font-size="10" fill="#a1440f">eixo jω</text>
+  <text x="30" y="205" font-size="10" fill="#1e7a44">estável (σ&lt;0)</text>
+  <text x="128" y="205" font-size="10" fill="#a1440f">instável</text>
+  <text x="70" y="10" font-size="12" font-weight="bold">plano s</text>
+  <text x="76.6" y="40.5" font-size="13" fill="#1f5fa8">×</text>
+  <text x="76.6" y="198" font-size="13" fill="#1f5fa8">×</text>
+  <text x="30" y="58" font-size="9" fill="#1f5fa8">−1,814 + j3,14</text>
+  <line x1="81" y1="115" x2="81" y2="120" stroke="#1b1f24"/>
+  <text x="81" y="130" text-anchor="middle" font-size="9">−σ</text>
+  <circle cx="120" cy="115" r="3" fill="#1b1f24"/><text x="124" y="128" font-size="9">s=0</text>
+  <!-- seta -->
+  <line x1="225" y1="115" x2="285" y2="115" stroke="#1b1f24" marker-end="url(#ar2)"/>
+  <text x="255" y="105" text-anchor="middle" font-size="12" font-family="DejaVu Serif">z = e<tspan baseline-shift="super" font-size="9">Ts</tspan></text>
+  <!-- plano z -->
+  <text x="420" y="10" font-size="12" font-weight="bold">plano z</text>
+  <rect x="310" y="15" width="220" height="200" fill="#fdf1e8"/>
+  <circle cx="420" cy="115" r="85" fill="#eef8f1" stroke="#a1440f" stroke-width="2.5"/>
+  <line x1="315" y1="115" x2="525" y2="115" stroke="#1b1f24"/>
+  <line x1="420" y1="20" x2="420" y2="210" stroke="#1b1f24"/>
+  <line x1="420" y1="115" x2="467.8" y2="80.2" stroke="#1f5fa8" stroke-dasharray="4 3"/>
+  <path d="M447,115 A27,27 0 0 0 441.8,99.1" fill="none" stroke="#1f5fa8"/>
+  <text x="449" y="108" font-size="9" fill="#1f5fa8">36°</text>
+  <text x="463" y="85" font-size="13" fill="#1f5fa8">×</text>
+  <text x="463" y="155" font-size="13" fill="#1f5fa8">×</text>
+  <text x="474" y="76" font-size="9" fill="#1f5fa8">0,5629 + j0,409</text>
+  <text x="438" y="96" font-size="9" fill="#1f5fa8" transform="rotate(-36 438 96)">|z|=0,696</text>
+  <circle cx="505" cy="115" r="3.5" fill="#1b1f24"/>
+  <text x="508" y="128" font-size="9">z=1</text>
+  <text x="324" y="128" font-size="9">−1</text>
+  <text x="358" y="200" font-size="10" fill="#1e7a44">estável: |z| &lt; 1</text>
+  <text x="440" y="208" font-size="10" fill="#a1440f">círculo = fronteira</text>
+</svg>
+<figcaption>O semiplano esquerdo de s vira o interior do círculo unitário; o eixo jω vira a circunferência |z| = 1.</figcaption>
+</figure>
+</div>
+
+<ul class="steps">
+  <li>O <b>lado esquerdo</b> do plano s (estável) vira o <b>interior do círculo de raio 1</b>.</li>
+  <li>A <b>fronteira</b> de estabilidade (eixo jω) vira a <b>circunferência |z| = 1</b>.</li>
+  <li><b>s = 0 vira z = 1.</b> Um integrador (polo em s = 0) fica em z = 1. Será importante na Lição 6.</li>
+  <li>Um polo real s = −a vira z = e<sup>−aT</sup>, entre 0 e 1. Quanto <b>mais rápido</b> o polo, <b>mais perto do 0</b>.</li>
+</ul>
+<div class="f">Estabilidade em z: todos os polos de malha fechada com |z| &lt; 1</div>
+
+<div class="a4"><div class="t">📝 Folha A4 · Lição 2</div>
+<pre>z = e^(Ts)  →  |z| = e^(−σT)    ∠z = ωd·T (RAD!) ×180/π → graus
+z = |z|cos∠z  ±  j|z|sen∠z
+T = Td/10 = 2π/(10·ωd)   →  ∠z = 36° sempre
+Estável: |z| &lt; 1   ·   s=0 → z=1   ·   s=−a → z=e^(−aT)
+CALCULADORA SEMPRE EM DEG</pre></div>
+</div>
+
+<!-- ============ LIÇÃO 3 ============ -->
+<div class="lesson">
+<div class="kicker">Lição 3 · Passo 3 da receita</div>
+<h2>A planta como o computador a vê: H(z)</h2>
+
+<p>Na Lição 2 você descobriu <b>onde quer</b> os polos. Agora precisa saber <b>o que tem em mãos</b>: a planta escrita em z. O controlador só "conversa" com amostras, então ele enxerga o conjunto <b>D/A + planta + A/D</b> como um único bloco discreto, chamado <b>H(z)</b> (alguns slides chamam de G<sub>p</sub>(z)).</p>
+
+<h3>3.1 O que é z, sem mistério</h3>
+<p>O computador guarda só uma lista de números: y(0), y(1), y(2), … em que y(k) é o valor de y no instante k·T. A transformada Z empacota essa lista numa expressão:</p>
+<div class="f">Y(z) = y(0) + y(1)·z<sup>−1</sup> + y(2)·z<sup>−2</sup> + …</div>
+<div class="tip"><b>Leitura prática:</b> <b>z<sup>−1</sup> significa "uma amostra atrás".</b> Multiplicar por z<sup>−1</sup> atrasa o sinal em T segundos: z<sup>−1</sup>·Y(z) ↔ y(k−1). É isso que, na Lição 5, transforma G<sub>c</sub>(z) na fórmula u(k) que vai para o microcontrolador.</div>
+<p>Na prova você não calcula essa série: usa a <b>tabela</b>. Só três linhas importam para o nosso caminho:</p>
+<table>
+  <tr><th>Termo em s</th><th>Sinal no tempo</th><th>Transformada Z</th></tr>
+  <tr><td class="m">1/s</td><td>degrau (vale 1)</td><td class="m">z / (z − 1)</td></tr>
+  <tr><td class="m">1/s²</td><td>rampa (vale kT)</td><td class="m">T·z / (z − 1)²</td></tr>
+  <tr><td class="m">1/(s + a)</td><td>exponencial e<sup>−akT</sup></td><td class="m">z / (z − e<sup>−aT</sup>)</td></tr>
+</table>
+
+<div class="tip"><b>O que é o "p" que aparece nos exemplos:</b> é só um apelido para o número <b>e<sup>−aT</sup></b> da última linha da tabela, para não escrever a exponencial toda hora ("p" de <i>polo</i>). O <b>a</b> sai do fator (s + a) da planta e o <b>T</b> é o período de amostragem. Em 1/(s(s + 1)) com T = 0,2: a = 1, então p = e<sup>−1×0,2</sup> = e<sup>−0,2</sup> = 0,81873.<br>
+<b>Três leituras do mesmo número:</b> (1) é o polo da planta s = −a levado para z por z = e<sup>Ts</sup> (Lição 2); (2) é o fator de decaimento por amostra, porque e<sup>−akT</sup> = (e<sup>−aT</sup>)<sup>k</sup> = p<sup>k</sup>: a cada 0,2 s a exponencial cai para 81,87% do valor anterior; (3) na calculadora: tecla e<sup>x</sup> (geralmente SHIFT + ln), digite −0,2 e dê =.</div>
+
+<h3>3.2 A fórmula do segurador de ordem zero (ZOH)</h3>
+<p>O D/A segura cada valor de u constante durante T segundos (formando uma "escadinha"). Por isso ele se chama <b>segurador de ordem zero</b> (ZOH). Levando isso em conta, a Aula 18 mostra que:</p>
+<div class="f" style="text-align:center; font-size:13.5pt">H(z) = (1 − z<sup>−1</sup>) · Z{ G(s) / s } &nbsp;=&nbsp; <span style="font-size:12pt">(z − 1)/z</span> · Z{ G(s) / s }</div>
+<p class="small">Por que tem esse formato: um pulso de duração T é "um degrau agora menos um degrau atrasado de T". O degrau é o 1/s; o "menos o mesmo atrasado" é o (1 − z<sup>−1</sup>). Não precisa provar na prova, só aplicar.</p>
+
+<h3>3.3 A receita em 4 passos</h3>
+<ol class="steps">
+  <li><b>Divida</b> G(s) por s.</li>
+  <li><b>Quebre</b> em frações parciais (termos simples, que estão na tabela).</li>
+  <li><b>Troque</b> cada termo pela sua transformada Z.</li>
+  <li><b>Multiplique</b> por (z − 1)/z e junte tudo numa fração só.</li>
+</ol>
+
+<h3>3.4 Frações parciais em 5 minutos</h3>
+<p><b>Polos simples: o método de "tampar".</b> Para achar o número que vai em cima de 1/(s + a), tampe o fator (s + a) e substitua s = −a no que sobrou.</p>
+<div class="f">1 / (s(s + 1)) = A/s + B/(s + 1)<br>
+A: tampa o s, põe s = 0 → 1/(0 + 1) = <b>1</b> &nbsp;&nbsp;&nbsp; B: tampa o (s + 1), põe s = −1 → 1/(−1) = <b>−1</b><br>
+⇒ 1/(s(s + 1)) = 1/s − 1/(s + 1)</div>
+<p><b>Polo duplo (s²)</b>, que aparece quando a planta já tem um 1/s:</p>
+<div class="f">1 / (s²(s + a)) = A/s² + B/s + C/(s + a)<br>
+A: tampa o s², põe s = 0 → <b>1/a</b> &nbsp;&nbsp;&nbsp; C: tampa o (s + a), põe s = −a → <b>1/a²</b><br>
+B: truque: os números em cima dos termos <i>simples</i> (B e C) somam zero → <b>B = −1/a²</b><br>
+<span class="why">O truque vale sempre que o denominador tem grau pelo menos 2 a mais que o numerador.</span></div>
+
+<h3>3.5 Exemplo A (Aulas 18 e 19): G(s) = 1/(s + 1), T = 0,1 s</h3>
+<table>
+  <tr><th>Passo</th><th>Conta</th></tr>
+  <tr><td>1. Divida por s</td><td class="m">G(s)/s = 1/(s(s + 1))</td></tr>
+  <tr><td>2. Frações parciais</td><td class="m">= 1/s − 1/(s + 1)</td></tr>
+  <tr><td>3. Tabela</td><td class="m">z/(z − 1) − z/(z − p), &nbsp; com p = e<sup>−0,1</sup> = 0,90484</td></tr>
+  <tr><td>4. × (z − 1)/z</td><td class="m">1 − (z − 1)/(z − p) = [(z − p) − (z − 1)]/(z − p) = (1 − p)/(z − p)</td></tr>
+</table>
+<div class="f">H(z) = 0,0952 / (z − 0,9048) <span class="why">&nbsp;(é o 0,0952 que aparece na equação de diferenças da Aula 19)</span></div>
+
+<h3>3.6 Exemplo B (Aula 20, o nosso fio condutor): G(s) = 1/(s(s + 1)), T = 0,2 s</h3>
+<table>
+  <tr><th>Passo</th><th>Conta</th></tr>
+  <tr><td>1. Divida por s</td><td class="m">G(s)/s = 1/(s²(s + 1))</td></tr>
+  <tr><td>2. Frações parciais (a = 1)</td><td class="m">A = 1, C = 1, B = −1 &nbsp;⇒&nbsp; 1/s² − 1/s + 1/(s + 1)</td></tr>
+  <tr><td>3. Tabela</td><td class="m">T·z/(z − 1)² − z/(z − 1) + z/(z − p), &nbsp; p = e<sup>−0,2</sup> = 0,81873</td></tr>
+  <tr><td>4. × (z − 1)/z</td><td class="m">T/(z − 1) − 1 + (z − 1)/(z − p)</td></tr>
+  <tr><td>Juntando sobre (z − 1)(z − p)</td><td><span class="m">numerador = T(z − p) + (p − 1)(z − 1)</span><br><span class="m">= (T + p − 1)·z + (1 − p − T·p)</span><br><span class="m">= (0,2 + 0,81873 − 1)·z + (1 − 0,81873 − 0,16375)</span><br><span class="m">= 0,01873·z + 0,01752</span></td></tr>
+</table>
+<div class="f" style="font-size:13pt">H(z) = 0,01873 · (z + 0,9355) / [ (z − 1)(z − 0,8187) ]</div>
+<p>Formato geral que você vai usar nas Lições 4 e 5: <span class="m">H(z) = b·(z − z<sub>0</sub>) / [(z − p<sub>1</sub>)(z − p<sub>2</sub>)]</span>, com <b>b = 0,01873</b> (o ganho do numerador, usado na condição de módulo).</p>
+<table>
+  <tr><th>Elemento de H(z)</th><th>De onde veio</th></tr>
+  <tr><td>polo em z = 1</td><td>do 1/s da planta (s = 0 → z = 1, como na Lição 2)</td></tr>
+  <tr><td>polo em z = 0,8187</td><td>do polo s = −1: e<sup>−1×0,2</sup> = 0,8187</td></tr>
+  <tr><td>zero em z = −0,9355</td><td><b>criado pela amostragem.</b> Não vem de z = e<sup>Ts</sup> de nada. Zeros de H(z) não seguem o mapeamento e podem até ficar fora do círculo</td></tr>
+</table>
+
+<div class="warn"><b>Armadilha nº 2: precisão.</b> A conta 0,2 + 0,81873 − 1 subtrai números parecidos e perde algarismos. Se você arredondar p para 0,82, o coeficiente vira 0,02 em vez de 0,01873 (erro de 7%). Guarde e<sup>−aT</sup> na memória da calculadora (ou use ANS) e só arredonde no final.</div>
+
+<h3>3.7 Atalhos para a folha A4</h3>
+<p>Todos saem da receita acima. Conferi cada um numericamente contra a discretização exata.</p>
+<table>
+  <tr><th>Planta G(s)</th><th>H(z) com ZOH &nbsp;(p = e<sup>−aT</sup>)</th></tr>
+  <tr><td class="m">K/s</td><td class="m">K·T / (z − 1)</td></tr>
+  <tr><td class="m">K/(s + a)</td><td class="m">(K/a)·(1 − p) / (z − p)</td></tr>
+  <tr><td class="m">K/(s(s + a))</td><td class="m">(K/a²)·[ (aT − 1 + p)·z + (1 − p − aT·p) ] / [ (z − 1)(z − p) ]</td></tr>
+  <tr><td class="m">K/((s + a)(s + b))</td><td><span class="m">(b<sub>1</sub>z + b<sub>0</sub>) / [(z − p<sub>a</sub>)(z − p<sub>b</sub>)]</span>, p<sub>a</sub> = e<sup>−aT</sup>, p<sub>b</sub> = e<sup>−bT</sup>, com<br>
+  <span class="m">c<sub>0</sub> = 1/(ab), c<sub>a</sub> = 1/(a(a−b)), c<sub>b</sub> = 1/(b(b−a))</span><br>
+  <span class="m">b<sub>1</sub> = −K[c<sub>0</sub>(p<sub>a</sub>+p<sub>b</sub>) + c<sub>a</sub>(1+p<sub>b</sub>) + c<sub>b</sub>(1+p<sub>a</sub>)]</span><br>
+  <span class="m">b<sub>0</sub> = K[c<sub>0</sub>p<sub>a</sub>p<sub>b</sub> + c<sub>a</sub>p<sub>b</sub> + c<sub>b</sub>p<sub>a</sub>]</span></td></tr>
+</table>
+
+<div class="tip"><b>Conferências de 10 segundos:</b> (1) os <b>polos</b> de H(z) são sempre e<sup>−aT</sup> dos polos de G(s); (2) se a planta <b>não</b> tem 1/s, substituir z = 1 em H(z) dá o mesmo que s = 0 em G(s). Exemplo A: H(1) = 0,0952/0,0952 = 1 = G(0) ✓.</div>
+
+<div class="a4"><div class="t">📝 Folha A4 · Lição 3</div>
+<pre>H(z) = (z−1)/z · Z{G(s)/s}     ← D/A(ZOH) + planta + A/D
+Receita: ÷s → frações parciais → tabela → ×(z−1)/z
+Tabela: 1/s → z/(z−1)   1/s² → Tz/(z−1)²   1/(s+a) → z/(z−e^(−aT))
+Frações: "tampa e substitui"; 1/(s²(s+a)) = (1/a)/s² − (1/a²)/s + (1/a²)/(s+a)
+Atalhos (p = e^(−aT)):
+  K/s        → KT/(z−1)
+  K/(s+a)    → (K/a)(1−p)/(z−p)
+  K/(s(s+a)) → (K/a²)[(aT−1+p)z + (1−p−aTp)] / [(z−1)(z−p)]
+Polos de H = e^(−aT) · zero de H vem da amostragem · H(1)=G(0) se sem 1/s
+z⁻¹ = uma amostra atrás · guardar e^(−aT) com todas as casas!
+Ex. aula: 1/(s(s+1)), T=0,2 → H = 0,01873(z+0,9355)/[(z−1)(z−0,8187)]</pre></div>
+</div>
+
+<!-- ============ LIÇÃO 4 ============ -->
+<div class="lesson">
+<div class="kicker">Lição 4 · A ferramenta do passo 4</div>
+<h2>Lugar das raízes: condições de fase e de módulo</h2>
+
+<p>Até aqui você tem duas coisas: <b>onde quer</b> os polos (z<sub>d</sub> = 0,5629 + j0,4090) e <b>o que tem</b> (a planta H(z)). Esta lição ensina a ferramenta que responde à pergunta: <i>"com este controlador, o polo de malha fechada consegue cair em z<sub>d</sub>? E com qual ganho K?"</i></p>
+
+<h3>4.1 De onde vêm as duas condições</h3>
+<p>Na malha fechada (Lição 0), chame de <b>L(z) = G<sub>c</sub>(z)·H(z)</b> tudo o que está no caminho direto, sem o ganho K. Os polos de malha fechada são os valores de z que zeram o denominador de Y/R:</p>
+<div class="f" style="text-align:center">1 + K·L(z) = 0 &nbsp;&nbsp;⇔&nbsp;&nbsp; K·L(z) = −1</div>
+<p>O número −1, visto como um vetor no plano complexo, tem <b>tamanho 1</b> e aponta para a esquerda, com <b>ângulo de 180°</b>. Então um ponto z só é polo de malha fechada se obedecer às duas condições ao mesmo tempo:</p>
+<div class="cols">
+  <div class="f"><b>Condição de fase</b><br>∠L(z) = ±180°<br><span class="why">decide SE o ponto pode ser polo (não depende de K)</span></div>
+  <div class="f"><b>Condição de módulo</b><br>K·|L(z)| = 1<br><span class="why">decide QUAL K coloca o polo ali</span></div>
+</div>
+<p class="small">"Lugar das raízes" é o desenho de todos os pontos que satisfazem a condição de fase: o caminho que os polos de malha fechada percorrem quando K vai de 0 a ∞. Para a prova não é preciso desenhá-lo; basta testar o ponto desejado.</p>
+
+<h3>4.2 O truque geométrico: cada fator é um vetor</h3>
+<p>L(z) sempre tem a forma de fatores (z − c) em cima (zeros) e embaixo (polos):</p>
+<div class="f">L(z) = b · (z − z<sub>1</sub>) … / [ (z − p<sub>1</sub>)(z − p<sub>2</sub>) … ]</div>
+<p><b>Cada fator (z − c) é uma seta que sai do ponto c e chega em z.</b> E na multiplicação/divisão de números complexos:</p>
+<ul class="steps">
+  <li><b>ângulos somam</b> (os de cima) e <b>subtraem</b> (os de baixo);</li>
+  <li><b>tamanhos multiplicam</b> (os de cima) e <b>dividem</b> (os de baixo).</li>
+</ul>
+<div class="f">FASE: &nbsp;Σ ∠(setas dos zeros) − Σ ∠(setas dos polos) = −180° <span class="why">&nbsp;(ou +180°: dá no mesmo)</span><br>
+MÓDULO: &nbsp;K = Π (comprimentos das setas dos polos) / [ b · Π (comprimentos das setas dos zeros) ]</div>
+
+<h3>4.3 Como medir uma seta com a calculadora básica</h3>
+<p>Seta do ponto real c até z<sub>d</sub> = x + jy: &nbsp;<span class="m">vetor = (x − c) + j·y</span></p>
+<table>
+  <tr><th>Grandeza</th><th>Conta</th></tr>
+  <tr><td>comprimento</td><td class="m">√( (x − c)² + y² )</td></tr>
+  <tr><td>ângulo, se (x − c) &gt; 0 <span class="small">(c à esquerda de z<sub>d</sub>)</span></td><td class="m">arctan( y / (x − c) )</td></tr>
+  <tr><td>ângulo, se (x − c) &lt; 0 <span class="small">(c à direita de z<sub>d</sub>)</span></td><td class="m">180° − arctan( y / |x − c| )</td></tr>
+</table>
+<div class="warn"><b>Armadilha nº 3: o quadrante.</b> Quando o polo está à <b>direita</b> de z<sub>d</sub> (como o polo em z = 1), a seta aponta para cima e para a esquerda: o ângulo é maior que 90°. A tecla arctan sozinha devolve −43° em vez de 136,9°, e o projeto inteiro sai errado. Regra: <b>parte real da seta negativa → use 180° − arctan(|…|)</b>. Faça sempre um rascunho do plano z com as setas.</div>
+
+<h3>4.4 Exemplo 1 (módulo): planta 0,0952/(z − 0,9048), só ganho K</h3>
+<p>Pergunta: qual K coloca o polo de malha fechada em z = 0,5?</p>
+<ul class="steps">
+  <li><b>Fase:</b> seta do polo 0,9048 até 0,5 = −0,4048 + j0 → aponta para a esquerda → 180° ✓. O ponto é polo possível.</li>
+  <li><b>Módulo:</b> K = (comprimento da seta do polo) / b = 0,4048 / 0,0952 = <b>4,25</b>.</li>
+  <li><b>Conferência direta:</b> 1 + K·0,0952/(z − 0,9048) = 0 → z = 0,9048 − 0,0952·K = 0,9048 − 0,4048 = 0,5 ✓</li>
+</ul>
+
+<h3>4.5 Exemplo 2 (fase): o exemplo da aula com controlador só proporcional</h3>
+<p>H(z) = 0,01873(z + 0,9355)/[(z − 1)(z − 0,8187)] e z<sub>d</sub> = 0,5629 + j0,4090. Um simples ganho K resolve?</p>
+
+<figure>
+<svg width="420" height="215" viewBox="0 0 420 215">
+  <path d="M50,180 A140,140 0 0 1 330,180" fill="#eef8f1" stroke="#a1440f" stroke-width="2"/>
+  <line x1="30" y1="180" x2="380" y2="180" stroke="#1b1f24"/>
+  <line x1="190" y1="190" x2="190" y2="30" stroke="#1b1f24"/>
+  <text x="50" y="196" text-anchor="middle" font-size="10">−1</text>
+  <text x="194" y="196" font-size="10">0</text>
+  <!-- setas -->
+  <line x1="59" y1="180" x2="268.8" y2="122.7" stroke="#1f5fa8" stroke-dasharray="4 3"/>
+  <line x1="330" y1="180" x2="268.8" y2="122.7" stroke="#a1440f" stroke-dasharray="4 3"/>
+  <line x1="304.6" y1="180" x2="268.8" y2="122.7" stroke="#7a4fa8" stroke-dasharray="4 3"/>
+  <!-- arcos -->
+  <path d="M95,180 A36,36 0 0 0 93.7,170.5" fill="none" stroke="#1f5fa8"/>
+  <text x="99" y="174" font-size="10" fill="#1f5fa8">15,27°</text>
+  <path d="M362,180 A32,32 0 0 0 306.6,158.1" fill="none" stroke="#a1440f"/>
+  <text x="348" y="152" font-size="10" fill="#a1440f">136,90°</text>
+  <path d="M320.6,180 A16,16 0 0 0 296.1,166.4" fill="none" stroke="#7a4fa8"/>
+  <text x="250" y="174" font-size="10" fill="#7a4fa8">122,02°</text>
+  <!-- singularidades -->
+  <circle cx="59" cy="180" r="5" fill="#fff" stroke="#1b1f24" stroke-width="1.6"/>
+  <text x="59" y="205" text-anchor="middle" font-size="10">−0,9355</text>
+  <text x="325" y="185" font-size="15">×</text>
+  <text x="338" y="205" font-size="10">1</text>
+  <text x="299.6" y="185" font-size="15">×</text>
+  <text x="296" y="205" text-anchor="middle" font-size="10">0,8187</text>
+  <circle cx="268.8" cy="122.7" r="4.5" fill="#1e7a44"/>
+  <text x="222" y="112" font-size="10.5" fill="#1e7a44" font-weight="bold">z<tspan baseline-shift="sub" font-size="8">d</tspan> = 0,5629 + j0,4090</text>
+</svg>
+<figcaption>Setas de cada polo (×) e zero (○) de H(z) até o ponto desejado z<sub>d</sub>. Só a metade de cima do círculo unitário aparece.</figcaption>
+</figure>
+
+<table>
+  <tr><th>De onde sai a seta</th><th>Seta = z<sub>d</sub> − c</th><th>Ângulo</th><th>Conta</th></tr>
+  <tr><td>zero em −0,9355</td><td class="m">1,4984 + j0,4090</td><td class="r">+15,27°</td><td class="m">arctan(0,4090/1,4984)</td></tr>
+  <tr><td>polo em 1</td><td class="m">−0,4371 + j0,4090</td><td class="r">136,90°</td><td class="m">180° − arctan(0,4090/0,4371)</td></tr>
+  <tr><td>polo em 0,8187</td><td class="m">−0,2558 + j0,4090</td><td class="r">122,02°</td><td class="m">180° − arctan(0,4090/0,2558)</td></tr>
+</table>
+<div class="f">Fase de H em z<sub>d</sub>: &nbsp;15,27° − 136,90° − 122,02° = <b>−243,65°</b> &nbsp;≠ −180°</div>
+<p><b>Conclusão:</b> com um controlador só proporcional, z<sub>d</sub> <b>não</b> está no lugar das raízes. Nenhum valor de K leva o polo para lá. Faltam <b>+63,65°</b> para fechar −180°.</p>
+<div class="tip"><b>É por isso que existe o controlador da Lição 5:</b> G<sub>c</sub>(z) acrescenta um zero e um polo novos, cujas setas "consertam" esse ângulo que falta. Depois, a condição de módulo dá o K.</div>
+
+<div class="a4"><div class="t">📝 Folha A4 · Lição 4</div>
+<pre>Polos de MF: 1 + K·L(z) = 0,  L = Gc·H (sem o K)
+FASE:   Σ∠zeros − Σ∠polos = −180°      (seta de cada c até zd)
+MÓDULO: K = Π|setas polos| / (b·Π|setas zeros|)
+Seta de c até zd = x+jy:  (x−c) + jy
+  comprimento = √((x−c)² + y²)
+  ângulo = arctan(y/(x−c))            se x−c &gt; 0
+  ângulo = 180° − arctan(y/|x−c|)     se x−c &lt; 0   ← POLO À DIREITA!
+Ex. aula, só H em zd: 15,27 − 136,90 − 122,02 = −243,65° → faltam +63,65°</pre></div>
+</div>
+
+<!-- ============ ANEXO ============ -->
+<div class="lesson final">
+<div class="kicker">Anexo · atualizado a cada lição</div>
+<h2>Folha A4 acumulada</h2>
+<p class="small">Tudo o que já foi para a cola até aqui, na ordem da receita. Copie à mão (escrever já é estudar).</p>
+
+<div class="a4"><div class="t">1 · Especificações → polos em s</div>
+<pre>s = −σ ± jωd      ωd = π/tp      σ = −ln(Mp)·ωd/π  (Mp em fração)      σ = 4/ts
+ξ = −ln Mp / √(π² + ln²Mp)    ωn = ωd/√(1−ξ²)    σ = ξ·ωn
+Mp=16,3% ↔ ξ=0,5      Mp=4,3% ↔ ξ=0,707</pre></div>
+
+<div class="a4"><div class="t">2 · Polos em s → polos em z</div>
+<pre>|z| = e^(−σT)     ∠z = ωd·T rad ×180/π → graus     z = |z|cos∠z ± j|z|sen∠z
+T = Td/10 = 2π/(10ωd)  →  ∠z = 36°
+Estável |z|&lt;1 · s=0 → z=1 · s=−a → e^(−aT) · CALCULADORA EM DEG</pre></div>
+
+<div class="a4"><div class="t">3 · Planta discreta H(z)</div>
+<pre>H(z) = (z−1)/z · Z{G(s)/s}
+÷s → frações parciais → tabela → ×(z−1)/z
+1/s → z/(z−1)    1/s² → Tz/(z−1)²    1/(s+a) → z/(z−e^(−aT))
+1/(s²(s+a)) = (1/a)/s² − (1/a²)/s + (1/a²)/(s+a)
+K/s → KT/(z−1)        K/(s+a) → (K/a)(1−p)/(z−p)        p = e^(−aT)
+K/(s(s+a)) → (K/a²)[(aT−1+p)z + (1−p−aTp)] / [(z−1)(z−p)]
+H(1) = G(0) se a planta não tem 1/s · z⁻¹ = uma amostra atrás</pre></div>
+
+<div class="a4"><div class="t">4 · Lugar das raízes: fase e módulo</div>
+<pre>1 + K·L(z) = 0, L = Gc·H      FASE: Σ∠zeros − Σ∠polos = −180°
+MÓDULO: K = Π|setas polos| / (b·Π|setas zeros|)
+Seta c→zd: (x−c) + jy · compr. = √((x−c)²+y²)
+ângulo = arctan(y/(x−c)) se x−c&gt;0 · 180° − arctan(y/|x−c|) se x−c&lt;0 (POLO À DIREITA)</pre></div>
+<div class="a4" style="opacity:.55"><div class="t">5 · Projeto de Gc(z) e u(k): Lição 5</div><pre>(a preencher)</pre></div>
+<div class="a4" style="opacity:.55"><div class="t">6 · Erro em regime e PI digital: Lição 6</div><pre>(a preencher)</pre></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+# ferramenta local (repositório próprio, contém .env com token do Canvas)
+canvas-mcp/
+# configurações locais do Claude Code / MCP
+.claude/
+.mcp.json
